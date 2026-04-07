@@ -1,0 +1,42 @@
+@using WeatherApp.Application.DTOs
+
+@code {
+    [Parameter]
+    public List<HourlyForecastDto> Hours { get; set; } = new();
+}
+
+@if (Hours != null && Hours.Any())
+{
+    <div class="weather-card">
+        <h3>Почасовой прогноз</h3>
+        <div class="hourly-forecast">
+            @foreach (var hour in Hours)
+            {
+                <div class="hourly-item">
+                    <div class="hourly-time">@hour.Time.ToString("HH:mm")</div>
+                    @if (hour.IconUrl != null)
+                    {
+                        <img src="@hour.IconUrl" alt="@hour.Condition" class="hourly-icon" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="hourly-icon-placeholder">🌤️</div>
+                    }
+                    <div class="hourly-temp">
+                        @(hour.TemperatureCelsius.HasValue ? $"{hour.TemperatureCelsius.Value:F0}°" : "—")
+                    </div>
+                    @if (!string.IsNullOrEmpty(hour.Condition))
+                    {
+                        <div class="hourly-condition">@hour.Condition</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="weather-card">
+        <p class="empty-message">Нет данных по часам</p>
+    </div>
+}

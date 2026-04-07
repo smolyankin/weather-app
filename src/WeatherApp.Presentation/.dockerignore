@@ -1,0 +1,15 @@
+bin/
+obj/
+out/
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+*.lock.json
+.DS_Store
+*~
+*.md
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json

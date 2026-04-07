@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="src\" />
+    <Folder Include="public\" />
+    <None Include="package.json" />
+    <None Include="angular.json" />
+    <None Include="tsconfig*.json" />
+    <None Include="proxy.conf.json" />
+    <None Include="nginx.conf" />
+    <None Include=".dockerignore" />
+    <None Include="Dockerfile" />
+    <None Include="README.md" />
+  </ItemGroup>
+
+  <Target Name="NpmInstall" BeforeTargets="Build">
+    <Exec Command="npm install" WorkingDirectory="$(ProjectDir)" />
+  </Target>
+
+</Project>

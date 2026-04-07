@@ -1,0 +1,43 @@
+@using WeatherApp.Application.DTOs
+
+@code {
+    [Parameter]
+    public CurrentWeatherDto? Weather { get; set; }
+}
+
+@if (Weather != null)
+{
+    <div class="weather-card current-weather">
+        <h2>@Weather.City</h2>
+
+        @if (Weather.IconUrl != null)
+        {
+            <img src="@Weather.IconUrl" alt="@Weather.Condition" class="weather-icon" loading="lazy" />
+        }
+        else
+        {
+            <div class="weather-icon-placeholder">🌤️</div>
+        }
+
+        <div class="temperature">
+            @(Weather.TemperatureCelsius.HasValue ? $"{Weather.TemperatureCelsius.Value:F1}°C" : "—")
+        </div>
+
+        <div class="condition">
+            @(Weather.Condition ?? "Нет данных")
+        </div>
+
+        @if (Weather.LastUpdated.HasValue)
+        {
+            <div class="last-updated">
+                Последнее обновление: @Weather.LastUpdated.Value.ToString("HH:mm")
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="weather-card current-weather">
+        <p>Нет данных о погоде</p>
+    </div>
+}

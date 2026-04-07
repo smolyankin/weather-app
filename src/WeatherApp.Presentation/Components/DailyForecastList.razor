@@ -1,0 +1,48 @@
+@using WeatherApp.Application.DTOs
+
+@code {
+    [Parameter]
+    public List<DailyForecastDto> Days { get; set; } = new();
+}
+
+@if (Days != null && Days.Any())
+{
+    <div class="weather-card">
+        <h3>Прогноз на @(Days.Count >= 3 ? "3 дня" : $"{Days.Count} дн.")</h3>
+        <div class="daily-forecast">
+            @foreach (var day in Days)
+            {
+                <div class="daily-item">
+                    <div class="day-name">@day.DayOfWeek</div>
+                    @if (day.IconUrl != null)
+                    {
+                        <img src="@day.IconUrl" alt="@day.Condition" class="daily-icon" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="daily-icon-placeholder">🌤️</div>
+                    }
+                    <div class="daily-temp">
+                        @(day.MaxTemperatureCelsius.HasValue ? $"{day.MaxTemperatureCelsius.Value:F0}°" : "—")
+                    </div>
+                    @if (!string.IsNullOrEmpty(day.Condition))
+                    {
+                        <div class="daily-condition">@day.Condition</div>
+                    }
+                </div>
+            }
+        </div>
+        @if (Days.Count < 3)
+        {
+            <div class="incomplete-forecast">
+                <p>Доступен прогноз только на @(Days.Count == 1 ? "1 день" : $"{Days.Count} дня")</p>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="weather-card">
+        <p class="empty-message">Прогноз временно недоступен</p>
+    </div>
+}

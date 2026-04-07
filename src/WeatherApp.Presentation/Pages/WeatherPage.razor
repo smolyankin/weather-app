@@ -1,0 +1,112 @@
+@page "/"
+@using MediatR
+@using WeatherApp.Application.DTOs
+@using WeatherApp.Application.Queries.GetWeather
+@using WeatherApp.Infrastructure.Services
+@inject IMediator Mediator
+
+<PageTitle>Погода в Москве</PageTitle>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Прогноз погоды для Москвы: текущая погода, почасовой и 3-дневный прогноз">
+
+<div class="weather-dashboard">
+    @if (isLoading)
+    {
+        <LoadingIndicator />
+    }
+    else if (hasError)
+    {
+        <ErrorCard Message="@errorMessage" OnRetry="Retry" IsRetrying="@isLoading" />
+    }
+    else if (model != null && model.CurrentWeather != null)
+    {
+        <div class="weather-content">
+            <CurrentWeatherCard Weather="@model.CurrentWeather" />
+
+            @if (model.HourlyForecast != null && model.HourlyForecast.Any())
+            {
+                <HourlyForecastList Hours="@model.HourlyForecast" />
+            }
+
+            @if (model.DailyForecast != null && model.DailyForecast.Any())
+            {
+                <DailyForecastList Days="@model.DailyForecast" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="weather-card">
+            <p>Нажмите кнопку, чтобы загрузить данные о погоде</p>
+            <button class="btn-retry" @onclick="LoadWeatherData">Загрузить</button>
+        </div>
+    }
+</div>
+
+@code {
+    private WeatherResponseDto? model;
+    private bool isLoading = false;
+    private bool hasError = false;
+    private string? errorMessage;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadWeatherData();
+    }
+
+    private async Task LoadWeatherData()
+    {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+
+        isLoading = true;
+        hasError = false;
+        errorMessage = null;
+
+        try
+        {
+            model = await Mediator.Send(new GetWeatherQuery(), _cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            hasError = false;
+        }
+        catch (WeatherApiException ex)
+        {
+            hasError = true;
+            errorMessage = ex.UserMessage;
+        }
+        catch (HttpRequestException)
+        {
+            hasError = true;
+            errorMessage = "Нет интернет-соединения. Проверьте сеть.";
+        }
+        catch (TimeoutException)
+        {
+            hasError = true;
+            errorMessage = "Слишком долгий ответ от сервера.";
+        }
+        catch (Exception)
+        {
+            hasError = true;
+            errorMessage = "Не удалось загрузить погоду. Попробуйте снова.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task Retry()
+    {
+        await LoadWeatherData();
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}
